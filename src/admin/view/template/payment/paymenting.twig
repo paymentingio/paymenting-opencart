@@ -1,0 +1,177 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-payment" data-bs-toggle="tooltip" title="{{ button_save|e('html_attr') }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back|e('html_attr') }}" data-bs-toggle="tooltip" title="{{ button_back|e('html_attr') }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href|e('html_attr') }}">{{ breadcrumb.text|e }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% for notice in notices %}
+      <div class="alert alert-{{ notice.type|e('html_attr') }}">{{ notice.text|e }}</div>
+    {% endfor %}
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit|e }}</div>
+      <div class="card-body">
+        <form id="form-payment" action="{{ save|e('html_attr') }}" method="post" data-oc-toggle="ajax">
+          <fieldset>
+            <legend>{{ text_general|e }}</legend>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_status|e }}</label>
+              <div class="col-sm-10">
+                <div class="form-check form-switch form-switch-lg">
+                  <input type="hidden" name="payment_paymenting_status" value="0"/>
+                  <input type="checkbox" name="payment_paymenting_status" value="1" id="input-status" class="form-check-input"{% if payment_paymenting_status %} checked{% endif %}/>
+                </div>
+              </div>
+            </div>
+            {% for language in languages %}
+              <div class="row mb-3">
+                <label for="input-title-{{ language.language_id|e('html_attr') }}" class="col-sm-2 col-form-label">{{ entry_title|e }} ({{ language.name|e }})</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_paymenting_title[{{ language.language_id|e('html_attr') }}]" value="{{ language.value|e('html_attr') }}" placeholder="{{ language.placeholder|e('html_attr') }}" id="input-title-{{ language.language_id|e('html_attr') }}" class="form-control"/>
+                  <div class="form-text">{{ help_title|e }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_connection|e }}</legend>
+            <p class="text-muted">{{ entry_keys_help|e }}</p>
+            <div class="row mb-3 required">
+              <label for="input-api-key" class="col-sm-2 col-form-label">{{ entry_api_key|e }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_paymenting_api_key" value="{{ payment_paymenting_api_key|e('html_attr') }}" placeholder="pk_..." id="input-api-key" class="form-control" autocomplete="off"/>
+                <div id="error-api-key" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3 required">
+              <label for="input-api-secret" class="col-sm-2 col-form-label">{{ entry_api_secret|e }}</label>
+              <div class="col-sm-10">
+                <input type="password" name="payment_paymenting_api_secret" value="" placeholder="{{ secret_saved ? secret_saved|e('html_attr') : 'sk_...' }}" id="input-api-secret" class="form-control" autocomplete="new-password"/>
+                <div class="form-text">{{ secret_saved ? help_secret_saved|e : help_secret|e }}</div>
+                <div id="error-api-secret" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-gateway-url" class="col-sm-2 col-form-label">{{ entry_gateway_url|e }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_paymenting_gateway_url" value="{{ payment_paymenting_gateway_url|e('html_attr') }}" id="input-gateway-url" class="form-control" dir="ltr"/>
+                <div class="form-text">{{ help_gateway_url|e }}</div>
+                <div id="error-gateway-url" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_webhook|e }}</label>
+              <div class="col-sm-10">
+                <input type="text" value="{{ webhook_url|e('html_attr') }}" class="form-control" dir="ltr" readonly/>
+                <div class="form-text">{{ entry_webhook_help|e }}</div>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_payment|e }}</legend>
+            <div class="row mb-3">
+              <label for="input-crypto" class="col-sm-2 col-form-label">{{ entry_crypto|e }}</label>
+              <div class="col-sm-10">
+                <select name="payment_paymenting_crypto" id="input-crypto" class="form-select">
+                  <option value="">{{ text_customer_chooses|e }}</option>
+                  {% for symbol, name in cryptos %}
+                    <option value="{{ symbol|e('html_attr') }}"{% if symbol == payment_paymenting_crypto %} selected{% endif %}>{{ name|e }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-expires-in" class="col-sm-2 col-form-label">{{ entry_expires|e }}</label>
+              <div class="col-sm-10">
+                <input type="number" min="5" max="1440" name="payment_paymenting_expires_in" value="{{ payment_paymenting_expires_in|e('html_attr') }}" id="input-expires-in" class="form-control"/>
+                <div class="form-text">{{ help_expires|e }}</div>
+                <div id="error-expires-in" class="invalid-feedback"></div>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-page-language" class="col-sm-2 col-form-label">{{ entry_lang|e }}</label>
+              <div class="col-sm-10">
+                <select name="payment_paymenting_page_language" id="input-page-language" class="form-select">
+                  {% for code, name in page_languages %}
+                    <option value="{{ code|e('html_attr') }}"{% if code == payment_paymenting_page_language %} selected{% endif %}>{{ name|e }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_order_statuses|e }}</legend>
+            {% for role in ['paid', 'hold', 'cancel', 'failed'] %}
+              {% set field = 'payment_paymenting_' ~ role ~ '_status_id' %}
+              <div class="row mb-3">
+                <label for="input-{{ role|e('html_attr') }}-status" class="col-sm-2 col-form-label">{{ attribute(_context, 'entry_' ~ role ~ '_status')|e }}</label>
+                <div class="col-sm-10">
+                  <select name="{{ field|e('html_attr') }}" id="input-{{ role|e('html_attr') }}-status" class="form-select">
+                    {% for order_status in order_statuses %}
+                      <option value="{{ order_status.order_status_id|e('html_attr') }}"{% if order_status.order_status_id == attribute(_context, field) %} selected{% endif %}>{{ order_status.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="form-text">{{ attribute(_context, 'help_' ~ role ~ '_status')|e }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_other|e }}</legend>
+            <div class="row mb-3">
+              <label for="input-geo-zone" class="col-sm-2 col-form-label">{{ entry_geo_zone|e }}</label>
+              <div class="col-sm-10">
+                <select name="payment_paymenting_geo_zone_id" id="input-geo-zone" class="form-select">
+                  <option value="0">{{ text_all_zones|e }}</option>
+                  {% for geo_zone in geo_zones %}
+                    <option value="{{ geo_zone.geo_zone_id|e('html_attr') }}"{% if geo_zone.geo_zone_id == payment_paymenting_geo_zone_id %} selected{% endif %}>{{ geo_zone.name|e }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order|e }}</label>
+              <div class="col-sm-10">
+                <input type="text" name="payment_paymenting_sort_order" value="{{ payment_paymenting_sort_order|e('html_attr') }}" placeholder="{{ entry_sort_order|e('html_attr') }}" id="input-sort-order" class="form-control"/>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <label class="col-sm-2 col-form-label">{{ entry_debug|e }}</label>
+              <div class="col-sm-10">
+                <div class="form-check form-switch form-switch-lg">
+                  <input type="hidden" name="payment_paymenting_debug" value="0"/>
+                  <input type="checkbox" name="payment_paymenting_debug" value="1" id="input-debug" class="form-check-input"{% if payment_paymenting_debug %} checked{% endif %}/>
+                </div>
+                <div class="form-text">{{ help_debug|e }}</div>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{{ text_recheck|e }}</legend>
+            <p>{{ help_recheck|e }}</p>
+            <p>{% if cron_registered %}{{ text_cron_registered|e }}{% else %}{{ text_cron_missing|e }}{% endif %} <a href="{{ cron_page|e('html_attr') }}">{{ text_cron_page|e }}</a></p>
+            {% if cron_url %}
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ entry_cron_url|e }}</label>
+                <div class="col-sm-10">
+                  <input type="text" value="{{ cron_url|e('html_attr') }}" class="form-control" dir="ltr" readonly/>
+                  <div class="form-text">{{ help_cron_url|e }}</div>
+                </div>
+              </div>
+            {% endif %}
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

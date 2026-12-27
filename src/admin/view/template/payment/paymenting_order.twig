@@ -1,0 +1,74 @@
+<div id="paymenting-order">
+  {% if payments %}
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead>
+          <tr>
+            <td class="text-start">{{ column_invoice|e }}</td>
+            <td class="text-start">{{ column_status|e }}</td>
+            <td class="text-start">{{ column_amount|e }}</td>
+            <td class="text-start">{{ column_received|e }}</td>
+            <td class="text-start">{{ column_transaction|e }}</td>
+            <td class="text-start">{{ column_checked|e }}</td>
+            <td class="text-end">{{ column_action|e }}</td>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payment in payments %}
+            <tr>
+              <td class="text-start"><code style="word-break:break-all">{{ payment.uuid|e }}</code>{% if payment.current %} <span class="badge bg-primary">{{ text_current|e }}</span>{% endif %}<br/><small class="text-muted">{{ payment.created|e }}</small></td>
+              <td class="text-start">{{ payment.status|e }}</td>
+              <td class="text-start">{{ payment.amount|e }}</td>
+              <td class="text-start">{{ payment.received ? payment.received|e : '-' }}</td>
+              <td class="text-start"><code style="word-break:break-all">{{ payment.tx_hash ? payment.tx_hash|e : '-' }}</code></td>
+              <td class="text-start">{{ payment.checked|e }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{{ payment.panel|e('html_attr') }}" target="_blank" rel="noopener" class="btn btn-light btn-sm">{{ button_panel|e }}</a>
+                {% if payment.current and payment.pay_url %}
+                  <a href="{{ payment.pay_url|e('html_attr') }}" target="_blank" rel="noopener" class="btn btn-light btn-sm">{{ button_pay_page|e }}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if can_check %}
+      <div class="text-end">
+        <button type="button" id="button-paymenting-check" class="btn btn-primary"><i class="fa-solid fa-rotate"></i> {{ button_check|e }}</button>
+      </div>
+      <script type="text/javascript"><!--
+$('#button-paymenting-check').on('click', function() {
+    var element = this;
+
+    $.ajax({
+        url: '{{ check|e('js') }}',
+        dataType: 'json',
+        beforeSend: function() {
+            $(element).button('loading');
+        },
+        complete: function() {
+            $(element).button('reset');
+        },
+        success: function(json) {
+            var alert = $('<div class="alert alert-dismissible"><span></span> <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+
+            alert.addClass(json['error'] ? 'alert-danger' : 'alert-success').find('span').text(json['error'] || json['success'] || '');
+
+            $('#alert').prepend(alert);
+
+            if (json['success']) {
+                setTimeout(function() { location.reload(); }, 800);
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+//--></script>
+    {% endif %}
+  {% else %}
+    <p>{{ text_no_invoice|e }}</p>
+  {% endif %}
+</div>

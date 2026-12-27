@@ -1,0 +1,7 @@
+{
+  "name": "Paymenting – Crypto Payments",
+  "description": "Accept USDT, TRX, BTC and other cryptocurrencies through the Paymenting gateway. Orders are updated automatically by signed webhooks and a background re-check.",
+  "version": "1.0.0",
+  "author": "Paymenting",
+  "link": "https://paymenting.io"
+}

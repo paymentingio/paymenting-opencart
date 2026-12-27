@@ -1,0 +1,27 @@
+{{ header }}
+<div id="checkout-paymenting" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href|e('html_attr') }}">{{ breadcrumb.text|e }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title|e }}</h1>
+      <p class="text-muted">{{ text_order|e }}</p>
+      <div class="alert alert-info">{{ message|e }}</div>
+      <div class="d-flex flex-wrap gap-2">
+        {% if pay_url %}
+          <a href="{{ pay_url|e('html_attr') }}" class="btn btn-primary">{{ button_back_to_payment|e }}</a>
+        {% endif %}
+        {% if refresh %}
+          <a href="{{ refresh|e('html_attr') }}" class="btn btn-light">{{ button_refresh|e }}</a>
+        {% endif %}
+        {% if pay_again %}
+          <a href="{{ pay_again|e('html_attr') }}" class="btn btn-primary">{{ button_pay_again|e }}</a>
+        {% endif %}
+      </div>
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}
